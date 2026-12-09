@@ -212,7 +212,7 @@ export const updateBus = async (req, res, next) => {
     }
 
     const updatedBus = await Bus.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
 

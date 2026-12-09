@@ -100,7 +100,7 @@ export const updateRoute = async (req, res, next) => {
     }
 
     const updatedRoute = await Route.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
 

@@ -157,7 +157,7 @@ export const updateProfile = async (req, res, next) => {
 
     const previousPublicId = req.user.imagePublicId;
     const updatedUser = await User.findByIdAndUpdate(req.user._id, updates, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }).select("-password");
 

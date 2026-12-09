@@ -185,7 +185,7 @@ export const updateSchedule = async (req, res, next) => {
     if (req.body.status !== undefined) updates.status = req.body.status;
 
     const updated = await Schedule.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     })
       .populate("bus", "busName registrationNumber operatorName busType seatCapacity seatLayout status imageUrl amenities")
