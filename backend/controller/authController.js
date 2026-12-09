@@ -15,12 +15,15 @@ const toSafeUser = (userDoc) => {
   return obj;
 };
 
-const getCookieOptions = () => ({
-  httpOnly: true,
-  sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
-  maxAge: 24 * 60 * 60 * 1000, // 1 day
-});
+const getCookieOptions = () => {
+  const isProd = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    maxAge: 24 * 60 * 60 * 1000, // 1 day
+  };
+};
 
 export const register = async (req, res, next) => {
   try {
@@ -113,10 +116,11 @@ export const login = async (req, res, next) => {
 };
 
 export const logout = (_req, res) => {
+  const isProd = process.env.NODE_ENV === "production";
   res.clearCookie("token", {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
   });
   return res.status(200).json({ message: "Logged out successfully" });
 };

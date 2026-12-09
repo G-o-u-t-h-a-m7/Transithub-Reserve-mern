@@ -15,9 +15,35 @@ import scheduleRouter from "./route/scheduleRouter.js";
 const app = express();
 app.set("ai", ai);
 
-app.use(helmet());
+if (process.env.NODE_ENV === "production" || process.env.TRUST_PROXY === "true") {
+  app.set("trust proxy", 1);
+}
+
+// Enforce HTTPS in production (behind Render/reverse proxy TLS termination)
+if (process.env.NODE_ENV === "production") {
+  app.use((req, res, next) => {
+    const proto = req.get("x-forwarded-proto");
+    const isHttps = req.secure || proto === "https";
+    if (isHttps) return next();
+    if (req.method === "GET" || req.method === "HEAD") {
+      return res.redirect(301, `https://${req.get("host")}${req.originalUrl}`);
+    }
+    return res.status(403).json({ message: "HTTPS is required in production" });
+  });
+}
+
+app.use(
+  helmet({
+    hsts: {
+      maxAge: 31536000,
+      includeSubDomains: true,
+    },
+  })
+);
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",").map((origin) => origin.trim()).filter(Boolean);
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 app.use(
   cors({
     origin(origin, callback) {

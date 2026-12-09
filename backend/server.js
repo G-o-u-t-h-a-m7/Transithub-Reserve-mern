@@ -7,7 +7,9 @@ import socketAuth from "./middleware/socketAuth.js";
 
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",").map((origin) => origin.trim()).filter(Boolean);
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
 const server = http.createServer(app);
 if (process.env.TRUST_PROXY === "true") app.set("trust proxy", 1);
